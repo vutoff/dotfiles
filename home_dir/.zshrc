@@ -58,3 +58,12 @@ export PATH="$HOME/.rd/bin:$PATH"
 ### MANAGED BY RANCHER DESKTOP END (DO NOT EDIT)
 
 # GITSTATUS_LOG_LEVEL=DEBUG
+
+test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
+
+
+# >>> bercail v0.16.0
+eval "$(/opt/homebrew/bin/brew shellenv)"
+export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+source "$HOME/.config/bercail/shell/bercail.zsh"
+# <<< bercail

@@ -7,7 +7,7 @@ export PATH=$PATH:$HOME/.cargo/bin
 
 export EDITOR=nvim
 
-alias elevate='PrivilegesCLI --add "Requested from CLI"'
+alias elevate='/Applications/Privileges.app/Contents/MacOS/PrivilegesCLI -a -n "Request from CLI"'
 
 # --no-rehash skips shim regeneration at startup (the slow part). Shims are
 # still on PATH and versions resolve as usual; run `pyenv rehash` / `rbenv

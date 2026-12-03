@@ -1,7 +1,7 @@
 # FORGIT_PAGER is set in ~/.zshenv
 
 alias gds='git branch -D $(git branch | grep -E squash_ | sed "s/ //g")'
-alias squash_branch='~/.bin/squash_branch.sh'
+# alias squash_branch='~/.bin/squash_branch.sh'
 
 gsf() {
   if [ $# -eq 0 ]; then
