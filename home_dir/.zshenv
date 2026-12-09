@@ -21,6 +21,7 @@ path=(
   $HOME/bin
   $HOME/.bin
   $HOME/.local/bin
+  $HOME/go/bin
   $HOME/.rd/bin
   ${KREW_ROOT:-$HOME/.krew}/bin
   $HOME/.pyenv/bin

@@ -1,41 +1,95 @@
 -- Native LSP Configuration
 local opts = { noremap = true, silent = true }
 vim.keymap.set("n", "<space>e", vim.diagnostic.open_float, opts)
-vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, opts)
-vim.keymap.set("n", "]d", vim.diagnostic.goto_next, opts)
+vim.keymap.set("n", "[d", function()
+	vim.diagnostic.jump({ count = -1, float = true })
+end, opts)
+vim.keymap.set("n", "]d", function()
+	vim.diagnostic.jump({ count = 1, float = true })
+end, opts)
 vim.keymap.set("n", "<space>q", vim.diagnostic.setloclist, opts)
 
--- Use an on_attach function to only map the following keys
--- after the language server attaches to the current buffer
-local on_attach = function(client, bufnr)
-	-- Enable completion triggered by <c-x><c-o>
-	vim.api.nvim_buf_set_option(bufnr, "omnifunc", "v:lua.vim.lsp.omnifunc")
+-- Show the error under the cursor in a popup. It opens when the cursor rests
+-- on the marked text for `updatetime` (250 ms, set in `options.lua`) and
+-- closes when the cursor moves.
+vim.api.nvim_create_autocmd("CursorHold", {
+	group = vim.api.nvim_create_augroup("user_diagnostic_float", { clear = true }),
+	callback = function()
+		-- Leave an open popup alone, for example the hover docs from `K`.
+		for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+			if vim.api.nvim_win_get_config(win).relative ~= "" then
+				return
+			end
+		end
+		vim.diagnostic.open_float({
+			scope = "cursor",
+			focusable = false,
+			border = "rounded",
+			source = "if_many",
+		})
+	end,
+})
 
-	-- Mappings.
-	-- See `:help vim.lsp.*` for documentation on any of the below functions
-	local bufopts = { noremap = true, silent = true, buffer = bufnr }
-	vim.keymap.set("n", "gD", vim.lsp.buf.declaration, bufopts)
-	vim.keymap.set("n", "gd", vim.lsp.buf.definition, bufopts)
-	vim.keymap.set("n", "K", vim.lsp.buf.hover, bufopts)
-	vim.keymap.set("n", "gi", vim.lsp.buf.implementation, bufopts)
-	vim.keymap.set("n", "<C-k>", vim.lsp.buf.signature_help, bufopts)
-	vim.keymap.set("n", "<space>wa", vim.lsp.buf.add_workspace_folder, bufopts)
-	vim.keymap.set("n", "<space>wr", vim.lsp.buf.remove_workspace_folder, bufopts)
-	vim.keymap.set("n", "<space>wl", function()
-		print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
-	end, bufopts)
-	vim.keymap.set("n", "<space>D", vim.lsp.buf.type_definition, bufopts)
-	vim.keymap.set("n", "<space>rn", vim.lsp.buf.rename, bufopts)
-	vim.keymap.set("n", "<space>ca", vim.lsp.buf.code_action, bufopts)
-	vim.keymap.set("n", "gr", vim.lsp.buf.references, bufopts)
-	vim.keymap.set("n", "<space>f", function()
-		vim.lsp.buf.format({ async = true })
-	end, bufopts)
+-- Jump menu. `<C-b>j` opens it at the cursor with the first entry selected.
+-- Move with Up/Down or <C-n>/<C-p>, pick with <CR>, close with <Esc>. Each
+-- entry also shows the direct key for the same jump.
+local jump_menu = {
+	{ "Definition", "gd", "<Cmd>lua vim.lsp.buf.definition()<CR>" },
+	{ "Type definition", "<space>D", "<Cmd>lua vim.lsp.buf.type_definition()<CR>" },
+	{ "Declaration", "gD", "<Cmd>lua vim.lsp.buf.declaration()<CR>" },
+	{ "Implementation", "gi", "<Cmd>lua vim.lsp.buf.implementation()<CR>" },
+	{ "References", "gr", "<Cmd>lua vim.lsp.buf.references()<CR>" },
+	{ "Symbols in file", "gO", "<Cmd>lua vim.lsp.buf.document_symbol()<CR>" },
+	{ "Hover docs", "K", "<Cmd>lua vim.lsp.buf.hover()<CR>" },
+	-- `<C-o>` moves back through the jump list, so it also undoes a jump.
+	{ "Go back", "<C-o>", "<C-o>" },
+}
+for _, item in ipairs(jump_menu) do
+	local label, key, rhs = unpack(item)
+	-- The terminal popup menu does not show menu shortcut text, so the key is
+	-- part of the label, padded into a column.
+	local text = ("%-17s%s"):format(label, key)
+	vim.cmd(("anoremenu <silent> ]LspJump.%s %s"):format(vim.fn.escape(text, " ."), rhs))
 end
 
--- Ruff LSP
+-- Map the LSP keys in every buffer that a language server attaches to.
+vim.api.nvim_create_autocmd("LspAttach", {
+	group = vim.api.nvim_create_augroup("user_lsp_attach", { clear = true }),
+	callback = function(args)
+		local bufnr = args.buf
+		-- Copilot attaches to every buffer as an LSP client, but it cannot jump.
+		local client = vim.lsp.get_client_by_id(args.data.client_id)
+		if client and client.name == "GitHub Copilot" then
+			return
+		end
+
+		-- Mappings.
+		-- See `:help vim.lsp.*` for documentation on any of the below functions
+		local bufopts = { noremap = true, silent = true, buffer = bufnr }
+		vim.keymap.set("n", "gD", vim.lsp.buf.declaration, bufopts)
+		vim.keymap.set("n", "gd", vim.lsp.buf.definition, bufopts)
+		vim.keymap.set("n", "K", vim.lsp.buf.hover, bufopts)
+		vim.keymap.set("n", "gi", vim.lsp.buf.implementation, bufopts)
+		vim.keymap.set("n", "<C-k>", vim.lsp.buf.signature_help, bufopts)
+		vim.keymap.set("n", "<space>wa", vim.lsp.buf.add_workspace_folder, bufopts)
+		vim.keymap.set("n", "<space>wr", vim.lsp.buf.remove_workspace_folder, bufopts)
+		vim.keymap.set("n", "<space>wl", function()
+			print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
+		end, bufopts)
+		vim.keymap.set("n", "<space>D", vim.lsp.buf.type_definition, bufopts)
+		vim.keymap.set("n", "<space>rn", vim.lsp.buf.rename, bufopts)
+		vim.keymap.set("n", "<space>ca", vim.lsp.buf.code_action, bufopts)
+		vim.keymap.set("n", "gr", vim.lsp.buf.references, bufopts)
+		vim.keymap.set("n", "<space>f", function()
+			vim.lsp.buf.format({ async = true })
+		end, bufopts)
+		-- <Down> selects the first entry, so <CR> alone jumps to the definition.
+		vim.keymap.set("n", "<C-b>j", "<Cmd>popup ]LspJump<CR><Down>", bufopts)
+	end,
+})
+
+-- Ruff LSP (lint and format only: it has no completion and no definitions)
 vim.lsp.config.ruff = {
-	on_attach = on_attach,
 	init_options = {
 		settings = {
 			args = { "--line-length=120" },
@@ -44,9 +98,16 @@ vim.lsp.config.ruff = {
 	},
 }
 
--- Terraform LSP
-vim.lsp.config.terraformls = {
-	on_attach = on_attach,
+-- Basedpyright LSP (Python completion, definitions, references)
+vim.lsp.config.basedpyright = {
+	settings = {
+		basedpyright = {
+			analysis = {
+				-- The default mode, "recommended", reports far more warnings.
+				typeCheckingMode = "standard",
+			},
+		},
+	},
 }
 
 -- Start the LSP servers with error handling
@@ -58,7 +119,11 @@ local function start_lsp_server(server_name)
 end
 
 start_lsp_server("ruff")
+start_lsp_server("basedpyright")
 start_lsp_server("terraformls")
+start_lsp_server("gopls")
+start_lsp_server("ruby_lsp")
+start_lsp_server("vtsls")
 
 -- Autoformat Terraform files on save
 vim.api.nvim_create_autocmd("BufWritePre", {
