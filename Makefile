@@ -38,6 +38,7 @@ zsh:
 	ln -sf $(DOTFILES_DIR)/home_dir/.zshrc ~/
 	ln -sf $(DOTFILES_DIR)/home_dir/.zshenv ~/
 	ln -sf $(DOTFILES_DIR)/home_dir/.tmux.conf ~/
+	ln -sf $(DOTFILES_DIR)/home_dir/.tmux-powerlinerc ~/
 	@echo "Linking shell helper scripts..."
 	mkdir -p ~/.files
 	@for f in $(DOTFILES_DIR)/home_dir/.files/*; do \

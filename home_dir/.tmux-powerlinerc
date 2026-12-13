@@ -1,0 +1,12 @@
+# tmux-powerline user config. Overrides live here (and in ~/.files/tmux-powerline-themes)
+# so the upstream clone in ~/.files/tmux-powerline stays unmodified.
+
+# General {
+	export TMUX_POWERLINE_THEME="default"
+	# Overlay dir: a theme here shadows the one of the same name in the clone.
+	export TMUX_POWERLINE_DIR_USER_THEMES="$HOME/.files/tmux-powerline-themes"
+# }
+
+# weather.sh {
+	export TMUX_POWERLINE_SEG_WEATHER_LOCATION="12796587"
+# }
