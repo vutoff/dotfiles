@@ -67,3 +67,7 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
 source "$HOME/.config/bercail/shell/bercail.zsh"
 # <<< bercail
+# Added by LM Studio CLI (lms)
+export PATH="$PATH:/Users/vutoff/.lmstudio/bin"
+# End of LM Studio CLI section
+

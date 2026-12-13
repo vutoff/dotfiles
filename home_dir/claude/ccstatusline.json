@@ -1,0 +1,93 @@
+{
+  "version": 4,
+  "lines": [
+    [
+      {
+        "id": "1",
+        "type": "model",
+        "color": "cyan"
+      },
+      {
+        "id": "5559998f-599f-4b16-b0b9-ffd043739f64",
+        "type": "thinking-effort",
+        "rawValue": true
+      },
+      {
+        "id": "2",
+        "type": "separator"
+      },
+      {
+        "id": "0f25c64f-31f6-4ec7-b4ae-cca2438f9199",
+        "type": "context-bar",
+        "rawValue": true
+      },
+      {
+        "id": "4",
+        "type": "separator"
+      },
+      {
+        "id": "ef946fcf-fcdb-45cc-8e69-96b07626c111",
+        "type": "session-usage",
+        "rawValue": false
+      },
+      {
+        "id": "9bb45287-21a3-430a-b78f-b89f9151196a",
+        "type": "reset-timer"
+      },
+      {
+        "id": "6",
+        "type": "separator"
+      }
+    ],
+    [
+      {
+        "id": "881935f6-4267-48f8-8b57-4d47ba2d124c",
+        "type": "current-working-dir"
+      },
+      {
+        "id": "8b57884c-ee1c-4d5d-80bc-92508a6e73c1",
+        "type": "separator"
+      },
+      {
+        "id": "4f4a4eef-0deb-4317-8427-602ae89b64e2",
+        "type": "git-branch"
+      },
+      {
+        "id": "263723e4-eb50-4f16-adc3-cc2b16f496bf",
+        "type": "separator"
+      },
+      {
+        "id": "53c9d8c8-2cc6-4f67-bad9-2f79c5a1a0af",
+        "type": "git-changes"
+      }
+    ],
+    []
+  ],
+  "colorLevel": 3,
+  "defaultPaddingSide": "both",
+  "inheritSeparatorColors": false,
+  "globalBold": false,
+  "gitCacheTtlSeconds": 5,
+  "terminalWidthCacheTtlSeconds": 5,
+  "customCommandCacheTtlSeconds": 0,
+  "minimalistMode": false,
+  "powerline": {
+    "enabled": false,
+    "separators": [
+      ""
+    ],
+    "separatorInvertBackground": [
+      false
+    ],
+    "startCaps": [],
+    "endCaps": [],
+    "autoAlign": true,
+    "continueThemeAcrossLines": true,
+    "theme": "nord-aurora"
+  },
+  "installation": {
+    "method": "auto-update",
+    "packageManager": "npm"
+  },
+  "defaultPadding": " "
+}

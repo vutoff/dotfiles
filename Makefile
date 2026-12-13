@@ -1,4 +1,4 @@
-.PHONY: all homebrew zsh neovim ghostty github
+.PHONY: all homebrew zsh neovim ghostty github claude
 
 DOTFILES_DIR := $(shell pwd)
 
@@ -9,6 +9,7 @@ all:
 	$(MAKE) neovim
 	$(MAKE) ghostty
 	$(MAKE) github
+	$(MAKE) claude
 
 homebrew:
 	@if ! command -v brew >/dev/null 2>&1; then \
@@ -67,3 +68,14 @@ github:
 	ln -sf $(DOTFILES_DIR)/home_dir/.gitconfig ~/
 	mkdir -p ~/.gnupg
 	@echo "pinentry-program $$(brew --prefix)/bin/pinentry-mac" >> ~/.gnupg/gpg-agent.conf
+
+claude:
+	@echo "Linking ccstatusline configuration..."
+	mkdir -p ~/.config/ccstatusline
+	ln -sf $(DOTFILES_DIR)/home_dir/claude/ccstatusline.json ~/.config/ccstatusline/settings.json
+	@echo "Merging Claude Code status line into ~/.claude/settings.json..."
+	mkdir -p ~/.claude
+	@[ -f ~/.claude/settings.json ] || echo '{}' > ~/.claude/settings.json
+	@tmp=$$(mktemp) && \
+		jq -s '.[0] * .[1]' ~/.claude/settings.json $(DOTFILES_DIR)/home_dir/claude/statusline.json > "$$tmp" && \
+		mv "$$tmp" ~/.claude/settings.json
