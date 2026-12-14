@@ -1,4 +1,4 @@
-.PHONY: all homebrew zsh neovim ghostty github claude
+.PHONY: all homebrew zsh neovim ghostty rex github claude
 
 DOTFILES_DIR := $(shell pwd)
 
@@ -8,6 +8,7 @@ all:
 	$(MAKE) zsh
 	$(MAKE) neovim
 	$(MAKE) ghostty
+	$(MAKE) rex
 	$(MAKE) github
 	$(MAKE) claude
 
@@ -63,6 +64,15 @@ ghostty:
 	@echo "Linking ghostty configuration..."
 	mkdir -p ~/.config/ghostty
 	ln -sf $(DOTFILES_DIR)/home_dir/ghostty_config ~/.config/ghostty/config
+
+rex:
+	@echo "Linking rex configuration..."
+	mkdir -p ~/.config
+	@if [ -d ~/.config/rex ] && [ ! -L ~/.config/rex ]; then \
+		echo "  ~/.config/rex is a real directory, moving it to ~/.config/rex.bak"; \
+		mv ~/.config/rex ~/.config/rex.bak; \
+	fi
+	ln -sfn $(DOTFILES_DIR)/rex ~/.config/rex
 
 github:
 	@echo "Configuring github..."
