@@ -20,7 +20,10 @@ vim.api.nvim_create_autocmd({ "BufEnter" }, { pattern = "*", command = "EnableSt
 vim.opt.backspace = { "indent", "eol", "start" }
 
 -- Terraform --
-vim.g.terraform_fmt_on_save = 1
+-- terraform-ls formats on save (see `lsp.lua`). The plugin formatter must stay
+-- off: it ran a second `terraform fmt`, and it fails with E484 on a syntax
+-- error because Neovim does not use shell temp files ('noshelltemp').
+vim.g.terraform_fmt_on_save = 0
 vim.g.terraform_fold_sections = 0
 vim.g.terraform_remap_spacebar = 0
 vim.g.terraform_commentstring = "# %s"
