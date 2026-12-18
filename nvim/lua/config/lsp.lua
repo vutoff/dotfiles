@@ -110,6 +110,22 @@ vim.lsp.config.basedpyright = {
 	},
 }
 
+-- Terraform LSP. After the first edit of a `.tfvars` file, terraform-ls 0.39.1
+-- reports each variable as "Unexpected attribute", also when a `variable`
+-- block declares it. Drop that error for `.tfvars` files. Syntax errors stay.
+vim.lsp.config.terraformls = {
+	handlers = {
+		["textDocument/publishDiagnostics"] = function(err, result, ctx)
+			if result and result.uri:match("%.tfvars$") then
+				result.diagnostics = vim.tbl_filter(function(d)
+					return not vim.startswith(d.message, "Unexpected attribute")
+				end, result.diagnostics)
+			end
+			vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx)
+		end,
+	},
+}
+
 -- Start the LSP servers with error handling
 local function start_lsp_server(server_name)
 	local success, err = pcall(vim.lsp.enable, server_name)
@@ -125,11 +141,13 @@ start_lsp_server("gopls")
 start_lsp_server("ruby_lsp")
 start_lsp_server("vtsls")
 
--- Autoformat Terraform files on save
+-- Autoformat Terraform files on save. terraform-ls runs `terraform fmt`, and
+-- that can take more than 1 second on a large file with a syntax error. The
+-- default wait is 1 second, so that case showed "[LSP][terraformls] timeout".
 vim.api.nvim_create_autocmd("BufWritePre", {
 	pattern = { "*.tf", "*.tfvars" },
 	callback = function()
-		vim.lsp.buf.format()
+		vim.lsp.buf.format({ timeout_ms = 5000 })
 	end,
 })
 
